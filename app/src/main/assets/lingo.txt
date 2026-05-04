@@ -1,0 +1,188 @@
+*Bottom Sheet   -> like google maps
+Bottom Toolbar
+Bottom Navigation
+*Floating Action Buttons  -> Zoom in/out
+
+=======ENVIRONMENT VARIABLES LIST=============
+PS <project-root>> $env:PATH -split ";"
+
+
+=======USE EXIFtool===========
+PS <project-root>> & "C:\Program Files\ExifTool\exiftool.exe" -ver
+
+PS <project-root>> exiftool -ver
+13.11
+
+PS <project-root>> exiftool "<project-root>\app\src\main\assets\1.jpg"
+
+
+========ADB=========
+==Created folder /sdcard/DCIM/Camera
+==Uploaded images to that folder
+==Added /Sdk/Platform-tools to system path to use ADB
+
+PS <project-root>> adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/DCIM/Camera/
+
+
+
+
+
+
+==========Differences Asking Permissions for Storage vs Location==============
+//LOCATION EXAMPLE
+// Check for location permission
+if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, REQUEST_LOCATION_PERMISSION);
+} else {
+    accessLocation(); // Simulates location interaction
+}
+
+// Handle permission result
+@Override
+public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    if (requestCode == REQUEST_LOCATION_PERMISSION) {
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            accessLocation();
+        } else {
+            Toast.makeText(this, "Location permission is required.", Toast.LENGTH_SHORT).show();
+        }
+    }
+}
+
+private void accessLocation() {
+    // Simulated location interaction
+    Log.d("Example", "Accessing location...");
+}
+
+
+
+
+
+//STORAGE EXAMPLE
+// Check if permission is already granted
+if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+    // Explain to the user if necessary
+    if (ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+        Toast.makeText(this, "Storage permission is needed to access photos.", Toast.LENGTH_SHORT).show();
+    }
+
+    // Request the permission
+    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, REQUEST_STORAGE_PERMISSION);
+} else {
+    // Permission is already granted
+    accessStorage(); // Simulates storage interaction
+}
+
+// Handle permission result
+@Override
+public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    if (requestCode == REQUEST_STORAGE_PERMISSION) {
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            accessStorage();
+        } else {
+            Toast.makeText(this, "Storage permission is required.", Toast.LENGTH_SHORT).show();
+        }
+    }
+}
+
+private void accessStorage() {
+    // Simulated storage interaction
+    Log.d("Example", "Accessing storage...");
+}
+
+
+
+
+
+
+
+
+============================URI (Uniform Resource Identifier) ===========================
+A Uniform Resource Identifier (URI) is a string that identifies a resource (e.g., a file, a web page, or an image) on a system
+In Android:
+    URIs are used to access resources such as files, database entries, or content provided by other apps.
+    URIs can point to:
+        A location on the web (https://example.com/image.jpg).
+        A resource in your app (content://media/external/images/media/12345).
+
+How URIs Work in MediaStore:
+    Each media file (image, video, etc.) is indexed and associated with a content URI.
+    URI Example: content://media/external/images/media/12345
+        Scheme: content indicates it's from a content provider (like MediaStore).
+        Authority: media specifies the content provider.
+        Path: /external/images/media/12345 indicates it's an image stored on external storage with ID 12345.
+
+    When Downloaded:
+        A downloaded image initially exists as a file in the Downloads folder or the app's private storage.
+    It does not inherently have a URI tied to it unless:
+        Your app generates one, or
+        The file is indexed by MediaStore.
+    Indexing by MediaStore:
+        If the image is saved to a public directory (e.g., Downloads or DCIM), MediaStore will eventually scan and index it, assigning a URI.
+    Pre-Existing URIs:
+        If the image is downloaded from the internet, it might have a URI in its original context (e.g., https://example.com/image.jpg).
+        This URI is different from the content:// URI assigned when the image is indexed on the device.
+
+
+
+
+Key Takeaways
+    URIs in MediaStore:
+        URIs are unique identifiers assigned to media files indexed by Android.
+        You’re retrieving these URIs from MediaStore rather than creating them.
+    How URIs Are Built:
+        Base URI (MediaStore.Images.Media.EXTERNAL_CONTENT_URI) + Unique ID (_ID) = Complete URI.
+    Downloaded Images:
+        Do not inherently have a URI upon download.
+        They get a URI if saved to a public directory and indexed by MediaStore.
+    URI Format:
+        Strings encapsulated by the Uri class, which Android uses to locate resources.
+
+
+
+
+
+
+============================== ACTIVITIES/LISTENERS LIFECYCLES =================================
+Memory and Activities
+    When Swapping Activities:
+        If you navigate from one activity to another (e.g., MainActivity → SecondActivity):
+    Default Behavior:
+        The current activity (MainActivity) is paused and stopped but remains in memory unless explicitly destroyed.
+    Explicit Finish:
+        If you call finish() on MainActivity, its resources (including listeners, ImageViews, etc.) are eligible for garbage collection.
+    Garbage Collection:
+        When an activity is destroyed, its associated objects (e.g., views, listeners) are eligible for garbage collection, assuming there are no references to them elsewhere.
+
+
+What Persists in an Activity?
+    Listeners
+        Persistence:
+            Listeners (onClickListener, etc.) persist as long as their associated views or components exist within the activity.
+        Lifecycle:
+            They are cleaned up when the activity is destroyed unless there are external references keeping them alive (e.g., static variables).
+    ImageView Instances
+        Persistence:
+            Any ImageView created in an activity remains in memory as long as the activity exists or the view is part of the view hierarchy.
+            If the activity is destroyed, the ImageView and associated resources are eligible for garbage collection.
+    Other Persisting Objects
+        Views:
+            All views declared in your layout (e.g., TextView, Button, LinearLayout) persist in memory as part of the activity's view hierarchy.
+        Fields:
+            Non-static member variables (fields) of the activity persist for the lifetime of the activity.
+        Static Variables:
+            Static variables persist for the lifetime of the app process and are not tied to any specific activity.
+
+
+
+Summary of Persistence
+    Type:	                Lifetime:
+        Activity Fields	        Persist through the activity's lifetime.
+        Views	                Persist as part of the activity's view hierarchy.
+        Listeners	            Persist as long as their associated views persist.
+        Static Variables	    Persist for the lifetime of the app process.
+        ImageView Instances	    Persist as part of the activity or view hierarchy.
+
+
+
+
